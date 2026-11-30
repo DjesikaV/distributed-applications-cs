@@ -1,0 +1,143 @@
+/* Form container */
+
+.editor {
+    max-width: 60rem;
+    margin-inline: auto;
+}
+
+.editor-panel {
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    background: var(--black);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--brass);
+    border-radius: .35rem;
+}
+
+.editor-description {
+    margin-bottom: 1.75rem;
+    color: var(--muted);
+}
+
+/* Form layout */
+
+.editor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.editor-field {
+    min-width: 0;
+}
+
+.editor-field--full {
+    grid-column: 1 / -1;
+}
+
+.editor-field label {
+    display: block;
+    margin-bottom: .45rem;
+    color: var(--ivory);
+    font-weight: 600;
+}
+
+.editor-field input,
+.editor-field select,
+.editor-field textarea {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    padding: .75rem 1rem;
+    border: 1px solid #786e5c;
+    border-radius: .25rem;
+    background: var(--panel);
+    color: var(--ivory);
+    font: inherit;
+}
+
+.editor-field textarea {
+    min-height: 7rem;
+    resize: vertical;
+}
+
+.editor-field input:focus,
+.editor-field select:focus,
+.editor-field textarea:focus {
+    border-color: var(--brass);
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+}
+
+/* Validation errors */
+
+.editor-error {
+    margin-top: .4rem;
+    color: #ffb8a6;
+    font-size: .9rem;
+}
+
+.editor-global-errors {
+    margin-bottom: 1.5rem;
+    padding: .85rem 1rem;
+    border-left: 3px solid #ef9a86;
+    background: #30211e;
+    color: #ffd4c9;
+}
+
+.editor-field .invalid {
+    border-color: #ef9a86;
+}
+
+/* Save and Cancel buttons */
+
+.editor-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+}
+
+.editor-actions button {
+    min-height: 3rem;
+    padding: .75rem 1.5rem;
+    border: none;
+    border-radius: .25rem;
+    background: var(--brass);
+    color: var(--black);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.editor-actions button:hover {
+    background: #edcd89;
+}
+
+.editor-actions a {
+    padding: .75rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: .25rem;
+    color: var(--ivory);
+}
+
+.editor-actions a:hover {
+    border-color: var(--brass);
+    color: var(--brass);
+}
+
+/* Responsive layout */
+
+@media (max-width: 40rem) {
+    .editor-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .editor-actions button,
+    .editor-actions a {
+        width: 100%;
+        text-align: center;
+    }
+}

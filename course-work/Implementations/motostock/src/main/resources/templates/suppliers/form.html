@@ -1,76 +1,125 @@
 <!DOCTYPE html>
 <html lang="en"
-      xmlns:th="http://www.thymeleaf.org">
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <title th:text="${supplierId != null} ? 'Edit Supplier MotoStock' : 'Create Supplier MotoStock'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+    <link rel="stylesheet" th:href="@{/css/catalog.css}">
+    <link rel="stylesheet" th:href="@{/css/forms.css}">
+
+    <title th:text="${supplierId != null} ? 'Edit Supplier - MotoStock' : 'Create Supplier - MotoStock'">
         Supplier - MotoStock
     </title>
 </head>
 <body>
-<h1 th:text="${supplierId != null} ? 'Edit Supplier' : 'Create Supplier'">
-    Create Supplier
-</h1>
-<form th:action="@{${supplierId != null ? '/suppliers/' + supplierId : '/suppliers'}}"
-      th:object="${supplierForm}"
-      method="POST">
 
-    <input type="hidden"
-           th:name="${_csrf.parameterName}"
-           th:value="${_csrf.token}">
-    <div>
-        <label for="name">Name:</label>
-        <input type="text"
-               id="name"
-               th:field="*{name}"
-               maxlength="100"
-               required>
+<a class="skip-link" href="#editor">Skip to form</a>
+<header th:replace="~{index :: siteHeader}"></header>
 
-        <p th:if="${#fields.hasErrors('name')}"
-           th:errors="*{name}"></p>
+<main id="editor" class="catalog container editor">
+
+    <div class="catalog-title">
+        <h1 th:text="${supplierId != null} ? 'Edit supplier' : 'Create supplier'">
+            Create supplier
+        </h1>
     </div>
 
-    <div>
-        <label for="email">Email:</label>
+    <div class="editor-panel">
 
-        <input type="email"
-               id="email"
-               th:field="*{email}"
-               maxlength="120">
+        <p class="editor-description">
+            Manage supplier contact information, priority, and availability.
+        </p>
 
-        <p th:if="${#fields.hasErrors('email')}"
-           th:errors="*{email}"></p>
+        <form th:action="@{${supplierId != null ? '/suppliers/' + supplierId : '/suppliers'}}"
+              th:object="${supplierForm}"
+              method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <div class="editor-global-errors"
+                 role="alert"
+                 th:if="${#fields.hasGlobalErrors()}">
+                <p th:each="error : ${#fields.globalErrors()}"
+                   th:text="${error}"></p>
+            </div>
+
+            <div class="editor-grid">
+
+                <div class="editor-field">
+                    <label for="name">Supplier name</label>
+
+                    <input type="text"
+                           id="name"
+                           th:field="*{name}"
+                           th:errorclass="invalid"
+                           maxlength="100"
+                           required>
+
+                    <p class="editor-error" th:errors="*{name}"></p>
+                </div>
+
+                <div class="editor-field">
+                    <label for="email">Email</label>
+
+                    <input type="email"
+                           id="email"
+                           th:field="*{email}"
+                           th:errorclass="invalid"
+                           maxlength="120">
+
+                    <p class="editor-error" th:errors="*{email}"></p>
+                </div>
+
+                <div class="editor-field">
+                    <label for="priority">Priority</label>
+
+                    <input type="number"
+                           id="priority"
+                           th:field="*{priority}"
+                           th:errorclass="invalid"
+                           step="1"
+                           required>
+
+                    <p class="editor-error" th:errors="*{priority}"></p>
+                </div>
+
+                <div class="editor-field">
+                    <label for="active">Active status</label>
+
+                    <select id="active"
+                            th:field="*{active}"
+                            th:errorclass="invalid"
+                            required>
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+
+                    <p class="editor-error" th:errors="*{active}"></p>
+                </div>
+
+            </div>
+
+            <div class="editor-actions">
+
+                <button type="submit"
+                        th:text="${supplierId != null} ? 'Save changes' : 'Create supplier'">
+                    Create supplier
+                </button>
+
+                <a th:href="@{/suppliers}">Cancel</a>
+
+            </div>
+
+        </form>
+
     </div>
 
-    <div>
-        <label for="priority">Priority:</label>
+</main>
 
-        <input type="number"
-               id="priority"
-               th:field="*{priority}"
-               step="1"
-               required>
-
-        <p th:if="${#fields.hasErrors('priority')}"
-           th:errors="*{priority}"></p>
-    </div>
-
-    <div>
-        <label for="active">Active:</label>
-
-        <select id="active" th:field="*{active}" required>
-            <option value="true">Yes</option>
-            <option value="false">No</option>
-        </select>
-
-        <p th:if="${#fields.hasErrors('active')}"
-           th:errors="*{active}"></p>
-    </div>
-    <button type="submit"
-    th:text="${supplierId != null} ? 'Save Changes' : 'Create Supplier'">
-        Create Supplier
-    </button>
-</form>
-    <a th:href="@{/suppliers}">Back to Suppliers</a>
 </body>
 </html>
