@@ -1,151 +1,227 @@
-
 <!DOCTYPE html>
 <html lang="en"
-      xmlns:th="http://www.thymeleaf.org">
-
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+    <link rel="stylesheet" th:href="@{/css/catalog.css}">
+
     <title>User Management - MotoStock</title>
 </head>
-
 <body>
 
-<h1>User Management</h1>
+<a class="skip-link" href="#catalog">Skip to users</a>
 
-<p th:if="${successMessage != null}"
-   th:text="${successMessage}"></p>
+<header th:replace="~{index :: siteHeader}"></header>
 
-<p th:if="${errorMessage != null}"
-   th:text="${errorMessage}"
-   role="alert"></p>
+<main id="catalog" class="catalog container">
 
-<p>
-    <a th:href="@{/admin/users/new}">Create user</a>
-</p>
+    <div class="catalog-title">
+        <h1>User management</h1>
 
-<h3>Registered Users</h3>
+        <a class="primary-button"
+           th:href="@{/admin/users/new}">
+            Create user
+        </a>
+    </div>
 
-<table>
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Username</th>
-        <th>Email</th>
-        <th>Role</th>
-        <th>Enabled</th>
-        <th>Created At</th>
-        <th>Change role</th>
-    </tr>
-    </thead>
+    <p role="status"
+       th:if="${successMessage != null}"
+       th:text="${successMessage}"></p>
 
-    <tbody>
-    <tr th:each="user : ${users}">
+    <p role="alert"
+       th:if="${errorMessage != null}"
+       th:text="${errorMessage}"></p>
 
-        <td th:text="${user.id()}"></td>
+    <div class="catalog-table catalog-table--compact user-table"
+         role="region"
+         aria-label="Registered users table"
+         tabindex="0">
 
-        <td>
-            <span th:text="${user.username()}"></span>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Created at</th>
+                <th>Change role</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
 
-            <a th:href="@{/admin/users/{id}/edit(
-            id=${user.id()},
-            page=${userPage.number},
-            size=${userPage.size}
-    )}">Edit</a>
+            <tbody>
 
-            <a th:if="${user.id() != #authentication.principal.userId}"
-               th:href="@{/admin/users/{id}/delete(
-                   id=${user.id()},
-                   page=${userPage.number},
-                   size=${userPage.size}
-               )}">Delete</a>
+            <tr th:each="user : ${users}"
+                th:with="ownAccount=${user.id() == #authentication.principal.userId}">
 
-        </td>
+                <td th:text="${user.id()}"></td>
 
-        <td th:text="${user.email()}"></td>
+                <td>
+                        <span class="username"
+                              th:text="${user.username()}"></span>
+                </td>
 
-        <td th:text="${user.role()}"></td>
+                <td th:text="${user.email()}"></td>
 
-        <td>
-            <span th:text="${user.enabled() ? 'Yes' : 'No'}"></span>
+                <!-- Current role -->
 
-            <form th:if="${user.username() != #authentication.name}"
-                  th:action="@{/admin/users/{id}/enabled(id=${user.id()})}"
-                  method="post">
+                <td>
+                        <span class="user-badge"
+                              th:classappend="${user.role().name() == 'ADMIN'} ? 'user-badge--admin' : ''"
+                              th:text="${user.role()}">
+                        </span>
+                </td>
 
-                <input type="hidden" name="enabled" th:value="${!user.enabled()}">
-                <input type="hidden" name="page" th:value="${userPage.number}">
-                <input type="hidden" name="size" th:value="${userPage.size}">
+                <!-- Account status -->
 
-                <button type="submit"
-                        th:text="${user.enabled() ? 'Disable' : 'Enable'}">
-                </button>
-            </form>
-        </td>
+                <td>
 
-        <td th:text="${user.createdAt()}"></td>
+                        <span class="user-badge"
+                              th:classappend="${user.enabled()} ? 'user-badge--enabled' : 'user-badge--disabled'"
+                              th:text="${user.enabled()} ? 'Enabled' : 'Disabled'">
+                        </span>
 
-        <td>
-    <span th:if="${user.username() == #authentication.name}">
-        Your account
-    </span>
+                    <form class="user-controls"
+                          th:unless="${ownAccount}"
+                          th:action="@{/admin/users/{id}/enabled(id=${user.id()})}"
+                          method="post">
 
-            <form th:unless="${user.username() == #authentication.name}"
-                  th:action="@{/admin/users/{id}/role(id=${user.id()})}"
-                  method="post">
+                        <input type="hidden"
+                               name="enabled"
+                               th:value="${!user.enabled()}">
 
-                <input type="hidden" name="page" th:value="${userPage.number}">
-                <input type="hidden" name="size" th:value="${userPage.size}">
+                        <input type="hidden"
+                               name="page"
+                               th:value="${userPage.number}">
 
-                <select name="role"
-                        th:attr="aria-label=|Role for ${user.username()}|"
-                        required>
-                    <option th:each="role : ${roles}"
-                            th:value="${role.name()}"
-                            th:text="${role.name()}"
-                            th:selected="${role == user.role()}">
-                    </option>
-                </select>
+                        <input type="hidden"
+                               name="size"
+                               th:value="${userPage.size}">
 
-                <button type="submit">Save role</button>
-            </form>
-        </td>
+                        <button type="submit"
+                                th:text="${user.enabled()} ? 'Disable' : 'Enable'">
+                        </button>
 
-    </tr>
-    </tbody>
-</table>
+                    </form>
+                </td>
 
-<p th:if="${users.isEmpty()}">
-    No registered users found.
-</p>
+                <td th:text="${user.createdAt()}"></td>
 
-<div th:if="${userPage.totalPages > 0}">
+                <!-- Change user role -->
 
-    <p>
-        Page
-        <span th:text="${userPage.number + 1}"></span>
-        of
-        <span th:text="${userPage.totalPages}"></span>
+                <td>
+
+                        <span class="own-account"
+                              th:if="${ownAccount}">
+                            Your account
+                        </span>
+
+                    <form class="user-controls"
+                          th:unless="${ownAccount}"
+                          th:action="@{/admin/users/{id}/role(id=${user.id()})}"
+                          method="post">
+
+                        <input type="hidden"
+                               name="page"
+                               th:value="${userPage.number}">
+
+                        <input type="hidden"
+                               name="size"
+                               th:value="${userPage.size}">
+
+                        <select name="role"
+                                th:attr="aria-label=|Role for ${user.username()}|"
+                                required>
+
+                            <option th:each="role : ${roles}"
+                                    th:value="${role.name()}"
+                                    th:text="${role.name()}"
+                                    th:selected="${role == user.role()}">
+                            </option>
+
+                        </select>
+
+                        <button type="submit">Save role</button>
+
+                    </form>
+
+                </td>
+
+                <!-- Edit and Delete -->
+
+                <td>
+                    <div class="user-actions">
+
+                        <a th:href="@{/admin/users/{id}/edit(
+                                id=${user.id()},
+                                page=${userPage.number},
+                                size=${userPage.size}
+                            )}">
+                            Edit
+                        </a>
+
+                        <a class="danger-link"
+                           th:unless="${ownAccount}"
+                           th:href="@{/admin/users/{id}/delete(
+                                   id=${user.id()},
+                                   page=${userPage.number},
+                                   size=${userPage.size}
+                               )}">
+                            Delete
+                        </a>
+
+                    </div>
+                </td>
+
+            </tr>
+
+            </tbody>
+        </table>
+    </div>
+
+    <p th:if="${users.isEmpty()}">
+        No registered users found.
     </p>
 
-    <a th:if="${userPage.hasPrevious()}"
-       th:href="@{/admin/users(
-           page=${userPage.number - 1},
-           size=${userPage.size}
-       )}">
-        Previous
-    </a>
+    <!-- Pagination -->
 
-    <a th:if="${userPage.hasNext()}"
-       th:href="@{/admin/users(
-           page=${userPage.number + 1},
-           size=${userPage.size}
-       )}">
-        Next
-    </a>
+    <div class="catalog-pager"
+         th:if="${userPage.totalPages > 0}">
 
-</div>
+        <p>
+            Page
+            <span th:text="${userPage.number + 1}"></span>
+            of
+            <span th:text="${userPage.totalPages}"></span>
+        </p>
 
-<a th:href="@{/}">Back to Home</a>
+        <a th:if="${userPage.hasPrevious()}"
+           th:href="@{/admin/users(
+               page=${userPage.number - 1},
+               size=${userPage.size}
+           )}">
+            Previous
+        </a>
+
+        <a th:if="${userPage.hasNext()}"
+           th:href="@{/admin/users(
+               page=${userPage.number + 1},
+               size=${userPage.size}
+           )}">
+            Next
+        </a>
+
+    </div>
+
+    <a th:href="@{/}">Back to Home</a>
+
+</main>
 
 </body>
 </html>

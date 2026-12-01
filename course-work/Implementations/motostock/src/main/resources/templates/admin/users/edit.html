@@ -1,48 +1,110 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+    <link rel="stylesheet" th:href="@{/css/catalog.css}">
+    <link rel="stylesheet" th:href="@{/css/forms.css}">
+
     <title>Edit User - MotoStock</title>
 </head>
 <body>
 
-<h1>Edit User</h1>
+<a class="skip-link" href="#editor">Skip to form</a>
 
-<form th:action="@{/admin/users/{id}/edit(id=${userId})}"
-      th:object="${editForm}"
-      method="post">
+<header th:replace="~{index :: siteHeader}"></header>
 
-    <input type="hidden" name="page" th:value="${page}">
-    <input type="hidden" name="size" th:value="${size}">
+<main id="editor" class="catalog container editor">
 
-    <p th:each="error : ${#fields.globalErrors()}"
-       th:text="${error}"
-       role="alert"></p>
+    <div class="catalog-title">
+        <h1>Edit user</h1>
+    </div>
 
-    <p>
-        <label for="username">Username:</label>
-        <input type="text"
-               id="username"
-               th:field="*{username}"
-               minlength="3"
-               maxlength="50"
-               required>
-        <span th:errors="*{username}"></span>
-    </p>
+    <div class="editor-panel">
 
-    <p>
-        <label for="email">Email:</label>
-        <input type="email"
-               id="email"
-               th:field="*{email}"
-               maxlength="120"
-               required>
-        <span th:errors="*{email}"></span>
-    </p>
+        <p class="editor-description">
+            Update the username and email address of this account.
+        </p>
 
-    <button type="submit">Save changes</button>
-    <a th:href="@{/admin/users(page=${page},size=${size})}">Cancel</a>
+        <form th:action="@{/admin/users/{id}/edit(id=${userId})}"
+              th:object="${editForm}"
+              method="post">
 
-</form>
+            <input type="hidden"
+                   name="page"
+                   th:value="${page}">
+
+            <input type="hidden"
+                   name="size"
+                   th:value="${size}">
+
+            <div class="editor-global-errors"
+                 role="alert"
+                 th:if="${#fields.hasGlobalErrors()}">
+
+                <p th:each="error : ${#fields.globalErrors()}"
+                   th:text="${error}"></p>
+
+            </div>
+
+            <div class="editor-grid">
+
+                <div class="editor-field">
+
+                    <label for="username">Username</label>
+
+                    <input type="text"
+                           id="username"
+                           th:field="*{username}"
+                           th:errorclass="invalid"
+                           minlength="3"
+                           maxlength="50"
+                           required>
+
+                    <p class="editor-error"
+                       th:errors="*{username}"></p>
+
+                </div>
+
+                <div class="editor-field">
+
+                    <label for="email">Email</label>
+
+                    <input type="email"
+                           id="email"
+                           th:field="*{email}"
+                           th:errorclass="invalid"
+                           maxlength="120"
+                           required>
+
+                    <p class="editor-error"
+                       th:errors="*{email}"></p>
+
+                </div>
+
+            </div>
+
+            <div class="editor-actions">
+
+                <button type="submit">
+                    Save changes
+                </button>
+
+                <a th:href="@{/admin/users(page=${page},size=${size})}">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
 </body>
 </html>

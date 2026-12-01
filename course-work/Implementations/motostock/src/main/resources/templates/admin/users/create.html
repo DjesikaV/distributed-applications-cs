@@ -1,92 +1,138 @@
 <!DOCTYPE html>
 <html lang="en"
-      xmlns:th="http://www.thymeleaf.org">
-
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+    <link rel="stylesheet" th:href="@{/css/catalog.css}">
+    <link rel="stylesheet" th:href="@{/css/forms.css}">
+
     <title>Create User - MotoStock</title>
 </head>
-
 <body>
 
-<h1>Create User</h1>
+<a class="skip-link" href="#editor">Skip to form</a>
 
-<form th:action="@{/admin/users}"
-      th:object="${userForm}"
-      method="post">
+<header th:replace="~{index :: siteHeader}"></header>
 
-    <div th:if="${#fields.hasGlobalErrors()}">
-        <p th:each="error : ${#fields.globalErrors()}"
-           th:text="${error}"></p>
+<main id="editor" class="catalog container editor">
+
+    <div class="catalog-title">
+        <h1>Create user</h1>
     </div>
 
-    <div>
-        <label for="username">Username:</label>
+    <div class="editor-panel">
 
-        <input type="text"
-               id="username"
-               th:field="*{username}"
-               minlength="3"
-               maxlength="50"
-               required>
+        <p class="editor-description">
+            Create a new MotoStock account and assign its access level.
+        </p>
 
-        <p th:if="${#fields.hasErrors('username')}"
-           th:errors="*{username}"></p>
+        <form th:action="@{/admin/users}"
+              th:object="${userForm}"
+              method="post">
+
+            <div class="editor-global-errors"
+                 role="alert"
+                 th:if="${#fields.hasGlobalErrors()}">
+
+                <p th:each="error : ${#fields.globalErrors()}"
+                   th:text="${error}"></p>
+
+            </div>
+
+            <div class="editor-grid">
+
+                <div class="editor-field">
+
+                    <label for="username">Username</label>
+
+                    <input type="text"
+                           id="username"
+                           th:field="*{username}"
+                           th:errorclass="invalid"
+                           minlength="3"
+                           maxlength="50"
+                           required>
+
+                    <p class="editor-error"
+                       th:errors="*{username}"></p>
+
+                </div>
+
+                <div class="editor-field">
+
+                    <label for="email">Email</label>
+
+                    <input type="email"
+                           id="email"
+                           th:field="*{email}"
+                           th:errorclass="invalid"
+                           maxlength="120"
+                           required>
+
+                    <p class="editor-error"
+                       th:errors="*{email}"></p>
+
+                </div>
+
+                <div class="editor-field">
+
+                    <label for="password">Password</label>
+
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           th:classappend="${#fields.hasErrors('password')} ? 'invalid' : ''"
+                           autocomplete="new-password"
+                           minlength="8"
+                           maxlength="72"
+                           required>
+
+                    <p class="editor-error"
+                       th:errors="*{password}"></p>
+
+                </div>
+
+                <div class="editor-field">
+
+                    <label for="role">Role</label>
+
+                    <select id="role"
+                            th:field="*{role}"
+                            th:errorclass="invalid"
+                            required>
+
+                        <option th:each="role : ${roles}"
+                                th:value="${role.name()}"
+                                th:text="${role.name()}">
+                        </option>
+
+                    </select>
+
+                    <p class="editor-error"
+                       th:errors="*{role}"></p>
+
+                </div>
+
+            </div>
+
+            <div class="editor-actions">
+
+                <button type="submit">
+                    Create user
+                </button>
+
+                <a th:href="@{/admin/users}">Cancel</a>
+
+            </div>
+
+        </form>
     </div>
 
-    <div>
-        <label for="email">Email:</label>
-
-        <input type="email"
-               id="email"
-               th:field="*{email}"
-               maxlength="120"
-               required>
-
-        <p th:if="${#fields.hasErrors('email')}"
-           th:errors="*{email}"></p>
-    </div>
-
-    <div>
-        <label for="password">Password:</label>
-
-        <input type="password"
-               id="password"
-               name="password"
-               autocomplete="new-password"
-               minlength="8"
-               maxlength="72"
-               required>
-
-        <p th:if="${#fields.hasErrors('password')}"
-           th:errors="*{password}"></p>
-    </div>
-
-    <div>
-        <label for="role">Role:</label>
-
-        <select id="role"
-                th:field="*{role}"
-                required>
-
-            <option th:each="role : ${roles}"
-                    th:value="${role.name()}"
-                    th:text="${role.name()}">
-            </option>
-
-        </select>
-
-        <p th:if="${#fields.hasErrors('role')}"
-           th:errors="*{role}"></p>
-    </div>
-
-    <button type="submit">Create user</button>
-
-</form>
-
-<p>
-    <a th:href="@{/admin/users}">Back to users</a>
-</p>
+</main>
 
 </body>
 </html>

@@ -195,3 +195,122 @@
         padding: .65rem .75rem;
     }
 }
+
+.catalog-table.user-table table {
+    min-width: 70rem;
+}
+
+.user-table td {
+    overflow-wrap: anywhere;
+}
+
+.user-table .username {
+    font-weight: 650;
+}
+
+.user-table .user-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: .4rem;
+}
+
+.user-table select {
+    min-height: 2.3rem;
+    padding: .35rem .6rem;
+    border: 1px solid var(--line);
+    border-radius: .25rem;
+    background: var(--panel);
+    color: var(--ivory);
+    font: inherit;
+}
+
+.user-table .user-controls button {
+    min-height: 2.3rem;
+    padding: .35rem .75rem;
+    border: 1px solid var(--line);
+    border-radius: .25rem;
+    background: #26221b;
+    color: var(--brass);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.user-table .user-controls button:hover {
+    border-color: var(--brass);
+    background: #322b20;
+}
+
+.user-badge {
+    display: inline-block;
+    padding: .25rem .65rem;
+    border: 1px solid var(--line);
+    border-radius: .25rem;
+    font-size: .85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.user-badge--admin {
+    background: #32291b;
+    border-color: #78613a;
+    color: var(--brass);
+}
+
+.user-badge--enabled {
+    background: #1d2c22;
+    border-color: #3c6348;
+    color: #a4d6ad;
+}
+
+.user-badge--disabled {
+    background: #30211e;
+    border-color: #75463b;
+    color: #ffb8a6;
+}
+
+.own-account {
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.user-actions {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    white-space: nowrap;
+}
+
+.user-table a.danger-link {
+    color: #ffb8a6;
+}
+
+.editor-panel.editor-panel--danger {
+    border-top-color: #d97766;
+}
+
+.delete-warning {
+    padding: 1rem 1.25rem;
+    margin-top: 1.25rem;
+    border: 1px solid #75463b;
+    border-left: 3px solid #d97766;
+    border-radius: .25rem;
+    background: #30211e;
+    color: #ffd4c9;
+    overflow-wrap: anywhere;
+}
+
+.delete-warning strong {
+    color: var(--ivory);
+}
+
+.editor-actions button.danger-button {
+    background: #e58b79;
+    color: var(--black);
+}
+
+.editor-actions button.danger-button:hover {
+    background: #ffb8a6;
+}

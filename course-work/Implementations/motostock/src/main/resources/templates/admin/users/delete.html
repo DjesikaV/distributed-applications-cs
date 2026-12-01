@@ -1,28 +1,74 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <title>Delete user - MotoStock</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+    <link rel="stylesheet" th:href="@{/css/catalog.css}">
+    <link rel="stylesheet" th:href="@{/css/forms.css}">
+
+    <title>Delete User - MotoStock</title>
 </head>
 <body>
 
-<h1>Delete user</h1>
+<a class="skip-link" href="#editor">Skip to confirmation</a>
 
-<p>
-    Permanently delete the account
-    <strong th:text="${target.username()}"></strong>
-    (<span th:text="${target.email()}"></span>)?
-    This cannot be undone.
-</p>
+<header th:replace="~{index :: siteHeader}"></header>
 
-<form th:action="@{/admin/users/{id}/delete(id=${target.id()})}" method="post">
-    <input type="hidden" name="size" th:value="${size}">
-    <button type="submit">Delete account</button>
-</form>
+<main id="editor" class="catalog container editor">
 
-<p>
-    <a th:href="@{/admin/users(page=${page},size=${size})}">Cancel</a>
-</p>
+    <div class="catalog-title">
+        <h1>Delete user</h1>
+    </div>
+
+    <div class="editor-panel editor-panel--danger">
+
+        <p class="editor-description">
+            Confirm that you want to permanently remove this account.
+        </p>
+
+        <div class="delete-warning">
+
+            <p>
+                You are about to delete the account
+                <strong th:text="${target.username()}"></strong>
+                (<span th:text="${target.email()}"></span>).
+            </p>
+
+            <p style="margin-top: .75rem;">
+                This action cannot be undone. The user will no longer
+                be able to sign in to MotoStock.
+            </p>
+
+        </div>
+
+        <form th:action="@{/admin/users/{id}/delete(id=${target.id()})}"
+              method="post">
+
+            <input type="hidden"
+                   name="size"
+                   th:value="${size}">
+
+            <div class="editor-actions">
+
+                <button type="submit" class="danger-button">
+                    Delete account
+                </button>
+
+                <a th:href="@{/admin/users(page=${page},size=${size})}">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
 
 </body>
 </html>
