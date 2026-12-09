@@ -39,6 +39,20 @@ public class UserService {
                         new EntityNotFoundException("User not found with id: " + id));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    public Page<User> search(
+            String username,
+            String email,
+            Pageable pageable) {
+
+        return userRepository
+                .findByUsernameContainingIgnoreCaseAndEmailContainingIgnoreCase(
+                        username,
+                        email,
+                        pageable
+                );
+    }
+
     @Transactional
     public User register(RegisterForm form) {
         return saveNewUser(

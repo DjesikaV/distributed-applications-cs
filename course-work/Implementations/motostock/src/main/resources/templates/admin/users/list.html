@@ -36,6 +36,111 @@
        th:if="${errorMessage != null}"
        th:text="${errorMessage}"></p>
 
+    <!-- Search and sorting -->
+
+    <div class="catalog-filters">
+        <h2>Search users</h2>
+
+        <form th:action="@{/admin/users}" method="get">
+
+            <div>
+                <label for="username">Username:</label>
+
+                <input type="text"
+                       id="username"
+                       name="username"
+                       th:value="${username}"
+                       placeholder="Search by username..."
+                       maxlength="50">
+            </div>
+
+            <div>
+                <label for="email">Email:</label>
+
+                <input type="text"
+                       id="email"
+                       name="email"
+                       th:value="${email}"
+                       placeholder="Search by email..."
+                       maxlength="120">
+            </div>
+
+            <div>
+                <label for="sort">Sort by:</label>
+
+                <select id="sort" name="sort">
+                    <option value="username"
+                            th:selected="${sort == 'username'}">
+                        Username
+                    </option>
+
+                    <option value="email"
+                            th:selected="${sort == 'email'}">
+                        Email
+                    </option>
+
+                    <option value="role"
+                            th:selected="${sort == 'role'}">
+                        Role
+                    </option>
+
+                    <option value="enabled"
+                            th:selected="${sort == 'enabled'}">
+                        Account status
+                    </option>
+
+                    <option value="createdAt"
+                            th:selected="${sort == 'createdAt'}">
+                        Creation date
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <label for="direction">Direction:</label>
+
+                <select id="direction" name="direction">
+                    <option value="asc"
+                            th:selected="${direction == 'asc'}">
+                        Ascending
+                    </option>
+
+                    <option value="desc"
+                            th:selected="${direction == 'desc'}">
+                        Descending
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <label for="size">Records per page:</label>
+
+                <select id="size" name="size">
+                    <option value="5"
+                            th:selected="${size == 5}">5</option>
+
+                    <option value="10"
+                            th:selected="${size == 10}">10</option>
+
+                    <option value="20"
+                            th:selected="${size == 20}">20</option>
+
+                    <option value="50"
+                            th:selected="${size == 50}">50</option>
+                </select>
+            </div>
+
+            <input type="hidden" name="page" value="0">
+
+            <button type="submit">Search</button>
+
+            <a th:href="@{/admin/users}">Reset</a>
+
+        </form>
+    </div>
+
+    <!-- Users table -->
+
     <div class="catalog-table catalog-table--compact user-table"
          role="region"
          aria-label="Registered users table"
@@ -81,7 +186,6 @@
                 <!-- Account status -->
 
                 <td>
-
                         <span class="user-badge"
                               th:classappend="${user.enabled()} ? 'user-badge--enabled' : 'user-badge--disabled'"
                               th:text="${user.enabled()} ? 'Enabled' : 'Disabled'">
@@ -116,7 +220,6 @@
                 <!-- Change user role -->
 
                 <td>
-
                         <span class="own-account"
                               th:if="${ownAccount}">
                             Your account
@@ -150,7 +253,6 @@
                         <button type="submit">Save role</button>
 
                     </form>
-
                 </td>
 
                 <!-- Edit and Delete -->
@@ -185,8 +287,8 @@
         </table>
     </div>
 
-    <p th:if="${users.isEmpty()}">
-        No registered users found.
+    <p th:if="${userPage.totalElements == 0}">
+        No matching users found.
     </p>
 
     <!-- Pagination -->
@@ -201,18 +303,31 @@
             <span th:text="${userPage.totalPages}"></span>
         </p>
 
+        <p>
+            Total matching users:
+            <span th:text="${userPage.totalElements}"></span>
+        </p>
+
         <a th:if="${userPage.hasPrevious()}"
            th:href="@{/admin/users(
-               page=${userPage.number - 1},
-               size=${userPage.size}
+               username=${username},
+               email=${email},
+               sort=${sort},
+               direction=${direction},
+               size=${size},
+               page=${userPage.number - 1}
            )}">
             Previous
         </a>
 
         <a th:if="${userPage.hasNext()}"
            th:href="@{/admin/users(
-               page=${userPage.number + 1},
-               size=${userPage.size}
+               username=${username},
+               email=${email},
+               sort=${sort},
+               direction=${direction},
+               size=${size},
+               page=${userPage.number + 1}
            )}">
             Next
         </a>

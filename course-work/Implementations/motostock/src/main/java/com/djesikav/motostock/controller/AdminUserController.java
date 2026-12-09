@@ -41,21 +41,48 @@ public class AdminUserController {
 
     @GetMapping
     public String list(
+            @RequestParam(defaultValue = "") String username,
+            @RequestParam(defaultValue = "") String email,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "username") String sort,
+            @RequestParam(defaultValue = "asc") String direction,
             Model model) {
+
+        String sortField = switch (sort) {
+            case "username", "email", "role",
+                 "enabled", "createdAt" -> sort;
+            default -> "username";
+        };
+
+        Sort.Direction sortDirection =
+                direction.equalsIgnoreCase("desc")
+                        ? Sort.Direction.DESC
+                        : Sort.Direction.ASC;
 
         Pageable pageable = PageRequest.of(
                 Math.max(0, page),
                 Math.min(Math.max(1, size), 50),
-                Sort.by("username").ascending()
+                Sort.by(sortDirection, sortField)
+                        .and(Sort.by("id").ascending())
         );
 
-        Page<UserResponse> users = userService.findAll(pageable)
+        username = username.strip();
+        email = email.strip();
+
+        Page<UserResponse> users = userService
+                .search(username, email, pageable)
                 .map(UserResponse::fromEntity);
 
         model.addAttribute("users", users.getContent());
         model.addAttribute("userPage", users);
+
+        model.addAttribute("username", username);
+        model.addAttribute("email", email);
+        model.addAttribute("sort", sortField);
+        model.addAttribute("direction",
+                sortDirection == Sort.Direction.DESC ? "desc" : "asc");
+        model.addAttribute("size", pageable.getPageSize());
 
         return "admin/users/list";
     }
