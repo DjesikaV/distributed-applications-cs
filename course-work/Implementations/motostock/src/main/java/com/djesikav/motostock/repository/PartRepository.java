@@ -14,4 +14,8 @@ public interface PartRepository extends JpaRepository<Part, Long> {
 
     @EntityGraph(attributePaths = {"category", "supplier"})
     Page<Part> findByNameContainingIgnoreCaseAndSkuContainingIgnoreCase(String name, String sku, Pageable pageable);
+
+    boolean existsBySku(String sku);
+
+    boolean existsBySkuAndIdNot(String sku, Long id);
 }

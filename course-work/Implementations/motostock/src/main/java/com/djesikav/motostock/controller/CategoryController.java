@@ -46,16 +46,37 @@ public class CategoryController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public String create(@Valid CategoryForm categoryForm, BindingResult bindingResult) {
+    public String create(
+            @Valid @ModelAttribute("categoryForm") CategoryForm form,
+            BindingResult bindingResult) {
 
         if (bindingResult.hasErrors()) {
             return "categories/form";
         }
 
-        categoryService.create(categoryForm);
+        if (categoryService.isNameTaken(form.getName(), null)) {
+            bindingResult.rejectValue(
+                    "name",
+                    "category.name.duplicate",
+                    "A category with this name already exists."
+            );
+
+            return "categories/form";
+        }
+
+        try {
+            categoryService.create(form);
+        } catch (DataIntegrityViolationException ex) {
+            bindingResult.reject(
+                    "category.create.failed",
+                    "Could not create the category. The name may already be in use."
+            );
+
+            return "categories/form";
+        }
+
         return "redirect:/categories";
     }
-
 
     @GetMapping("/{id}/edit")
     @PreAuthorize("hasRole('ADMIN')")
@@ -85,12 +106,32 @@ public class CategoryController {
             BindingResult bindingResult,
             Model model) {
 
+        model.addAttribute("categoryId", id);
+
         if (bindingResult.hasErrors()) {
-            model.addAttribute("categoryId", id);
             return "categories/form";
         }
 
-        categoryService.update(id, form);
+        if (categoryService.isNameTaken(form.getName(), id)) {
+            bindingResult.rejectValue(
+                    "name",
+                    "category.name.duplicate",
+                    "A category with this name already exists."
+            );
+
+            return "categories/form";
+        }
+
+        try {
+            categoryService.update(id, form);
+        } catch (DataIntegrityViolationException ex) {
+            bindingResult.reject(
+                    "category.update.failed",
+                    "Could not update the category. The name may already be in use."
+            );
+
+            return "categories/form";
+        }
 
         return "redirect:/categories";
     }

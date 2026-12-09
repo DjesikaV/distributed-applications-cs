@@ -4,6 +4,8 @@ import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 
+import java.util.Locale;
+
 public class PartForm {
 
     @NotBlank(message = "Sku is required.")
@@ -37,7 +39,9 @@ public class PartForm {
     }
 
     public void setSku(String sku) {
-        this.sku = sku;
+        this.sku = sku == null
+                ? null
+                : sku.strip().toUpperCase(Locale.ROOT);
     }
 
     public String getName() {

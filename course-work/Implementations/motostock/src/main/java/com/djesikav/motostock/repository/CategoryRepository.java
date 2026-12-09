@@ -19,4 +19,8 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
             @Param("active") Boolean active,
             Pageable pageable
     );
+
+    boolean existsByName(String name);
+
+    boolean existsByNameAndIdNot(String name, Long id);
 }

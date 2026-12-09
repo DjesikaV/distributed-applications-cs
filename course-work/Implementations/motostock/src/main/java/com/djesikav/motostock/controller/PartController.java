@@ -16,6 +16,8 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.dao.DataIntegrityViolationException;
+import jakarta.persistence.EntityNotFoundException;
 
 @Controller
 @RequestMapping("/parts")
@@ -57,14 +59,46 @@ public class PartController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public String create(@Valid @ModelAttribute("partForm") PartForm form,
-                         BindingResult bindingResult, Model model) {
+    public String create(
+            @Valid @ModelAttribute("partForm") PartForm form,
+            BindingResult bindingResult,
+            Model model) {
+
         if (bindingResult.hasErrors()) {
             loadDropdowns(model);
             return "parts/form";
         }
 
-        partService.create(form);
+        if (partService.isSkuTaken(form.getSku(), null)) {
+            bindingResult.rejectValue(
+                    "sku",
+                    "part.sku.duplicate",
+                    "A part with this SKU already exists."
+            );
+
+            loadDropdowns(model);
+            return "parts/form";
+        }
+
+        try {
+            partService.create(form);
+        } catch (DataIntegrityViolationException ex) {
+            bindingResult.reject(
+                    "part.create.failed",
+                    "Could not create the part. Check the SKU, category and supplier."
+            );
+
+            loadDropdowns(model);
+            return "parts/form";
+        } catch (EntityNotFoundException ex) {
+            bindingResult.reject(
+                    "part.reference.missing",
+                    "The selected category or supplier no longer exists."
+            );
+
+            loadDropdowns(model);
+            return "parts/form";
+        }
 
         return "redirect:/parts";
     }
@@ -102,14 +136,43 @@ public class PartController {
             BindingResult bindingResult,
             Model model) {
 
-        if (bindingResult.hasErrors()) {
-            model.addAttribute("partId", id);
-            loadDropdowns(model);
+        model.addAttribute("partId", id);
 
+        if (bindingResult.hasErrors()) {
+            loadDropdowns(model);
             return "parts/form";
         }
 
-        partService.update(id, form);
+        if (partService.isSkuTaken(form.getSku(), id)) {
+            bindingResult.rejectValue(
+                    "sku",
+                    "part.sku.duplicate",
+                    "A part with this SKU already exists."
+            );
+
+            loadDropdowns(model);
+            return "parts/form";
+        }
+
+        try {
+            partService.update(id, form);
+        } catch (DataIntegrityViolationException ex) {
+            bindingResult.reject(
+                    "part.update.failed",
+                    "Could not update the part. Check the SKU, category and supplier."
+            );
+
+            loadDropdowns(model);
+            return "parts/form";
+        } catch (EntityNotFoundException ex) {
+            bindingResult.reject(
+                    "part.reference.missing",
+                    "The part, category or supplier no longer exists."
+            );
+
+            loadDropdowns(model);
+            return "parts/form";
+        }
 
         return "redirect:/parts";
     }

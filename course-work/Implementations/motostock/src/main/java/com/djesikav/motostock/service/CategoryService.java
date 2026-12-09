@@ -30,6 +30,16 @@ public class CategoryService {
                         new EntityNotFoundException("Category not found with id: " + id));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    public boolean isNameTaken(String name, Long excludedId) {
+
+        if (excludedId == null) {
+            return categoryRepository.existsByName(name);
+        }
+
+        return categoryRepository.existsByNameAndIdNot(name, excludedId);
+    }
+
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public Category create(CategoryForm form) {
@@ -40,7 +50,7 @@ public class CategoryService {
         category.setDisplayOrder(form.getDisplayOrder());
         category.setActive(form.getActive());
 
-        return categoryRepository.save(category);
+        return categoryRepository.saveAndFlush(category);
     }
 
     @Transactional
@@ -53,7 +63,7 @@ public class CategoryService {
         categoryToUpdate.setDisplayOrder(form.getDisplayOrder());
         categoryToUpdate.setActive(form.getActive());
 
-        return categoryRepository.save(categoryToUpdate);
+        return categoryRepository.saveAndFlush(categoryToUpdate);
     }
 
     @Transactional

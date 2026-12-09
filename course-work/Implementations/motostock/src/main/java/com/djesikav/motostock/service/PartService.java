@@ -33,6 +33,16 @@ public class PartService {
                 new EntityNotFoundException("Part not found with id: " + id));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    public boolean isSkuTaken(String sku, Long excludedId) {
+
+        if (excludedId == null) {
+            return partRepository.existsBySku(sku);
+        }
+
+        return partRepository.existsBySkuAndIdNot(sku, excludedId);
+    }
+
     public Page<Part> findAll(Pageable pageable) {
         return partRepository.findAll(pageable);
     }
@@ -45,7 +55,7 @@ public class PartService {
 
         applyForm(part, form);
 
-        return partRepository.save(part);
+        return partRepository.saveAndFlush(part);
     }
 
     @Transactional
@@ -55,7 +65,7 @@ public class PartService {
 
         applyForm(partToUpdate, form);
 
-        return partRepository.save(partToUpdate);
+        return partRepository.saveAndFlush(partToUpdate);
     }
 
     @Transactional
